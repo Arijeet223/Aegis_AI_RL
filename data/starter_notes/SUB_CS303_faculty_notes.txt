@@ -1,0 +1,10 @@
+Computer Networks (CS303) - Protocols & Routing Guide
+
+1. TCP Reliability & Congestion Control:
+- Three-way handshake (SYN, SYN-ACK, ACK) establishes sequence numbers.
+- Slow Start doubles cwnd exponentially up to ssthresh; Congestion Avoidance increases cwnd linearly per RTT.
+- Three duplicate ACKs trigger Fast Retransmit and Fast Recovery without dropping cwnd to 1 MSS.
+
+2. IP Addressing & Routing Algorithms:
+- CIDR eliminates classful waste using variable-length subnet masks.
+- Distance Vector (Bellman-Ford, RIP) suffers count-to-infinity; Link State (Dijkstra, OSPF) floods topology LSAs for fast convergence.

@@ -1,0 +1,9 @@
+Artificial Intelligence & Machine Learning (CS305) - Core Foundations
+
+1. Supervised Learning & Optimization:
+- Gradient Descent updates weights iteratively opposite the loss gradient using learning rate alpha.
+- Regularization (L1 Lasso for sparsity, L2 Ridge for weight decay) curbs overfitting and high variance.
+
+2. Ensemble Methods & Random Forests:
+- Random Forests reduce variance through bootstrap aggregating (bagging) and random feature subsampling at each split.
+- Cross-validation and ROC-AUC / F1-score are critical under class imbalance.

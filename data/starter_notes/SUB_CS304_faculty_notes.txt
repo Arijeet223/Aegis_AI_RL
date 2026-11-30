@@ -1,0 +1,10 @@
+Design & Analysis of Algorithms (CS304) - Problem Patterns
+
+1. Dynamic Programming Essentials:
+- Optimal substructure and overlapping subproblems define DP applicability.
+- 0/1 Knapsack runs in O(nW) pseudo-polynomial time; Longest Common Subsequence takes O(mn) time.
+
+2. Graph Algorithms & Complexity:
+- Dijkstra finds single-source shortest paths with non-negative weights in O((V + E) log V).
+- Bellman-Ford handles negative edge weights and detects negative cycles in O(VE).
+- Kruskal and Prim compute Minimum Spanning Trees greedily using cut property.

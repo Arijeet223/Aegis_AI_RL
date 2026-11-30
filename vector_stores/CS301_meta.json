@@ -1,0 +1,10 @@
+[
+  {
+    "doc_id": "DOC_98178B1CE4",
+    "title": "DBMS Normalization, Transactions & B+ Trees (Verified Faculty Note)",
+    "uploader_role": "teacher",
+    "role_tag": "Verified Faculty Note",
+    "chunk_idx": 0,
+    "text": "Database Management Systems (CS301) - Core Exam & Concept Guide 1. Normalization Forms: - 1NF requires atomic column values with no repeating groups. - 2NF eliminates partial dependencies where a non-prime attribute depends on part of a composite candidate key. - 3NF removes transitive dependencies: for every functional dependency X -> A, either X is a superkey or A is a prime attribute. - BCNF (Boyce-Codd Normal Form) requires that for every non-trivial functional dependency X -> Y, X must be a superkey. Every BCNF relation is in 3NF, though not every 3NF relation is in BCNF. 2. ACID Transactions & Concurrency Control: - Atomicity (all-or-nothing via undo logs), Consistency (integrity constraints hold), Isolation (serializability via Two-Phase Locking 2PL), Durability (redo write-ahead logging). - Conflict serializability is checked using a precedence graph; an acyclic graph guarantees a serializable schedule. 3. Indexing & B+ Trees: - B+ Trees keep all data pointers in leaf nodes linked sequentially, supporting fast range queries and balanced O(log_B N) lookups."
+  }
+]

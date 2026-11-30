@@ -1,0 +1,13 @@
+Operating Systems (CS302) - Core Concept Summary
+
+1. CPU Scheduling:
+- Shortest Job First (SJF) minimizes average waiting time but risks starvation; Round Robin guarantees fairness via time quantum q.
+- Multilevel Feedback Queues adapt priority dynamically based on CPU burst behavior.
+
+2. Deadlocks (Coffman Conditions):
+- Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait must all hold simultaneously for deadlock.
+- Banker's Algorithm avoids deadlock by checking safe resource allocation sequences before granting requests.
+
+3. Virtual Memory & Page Replacement:
+- Demand paging triggers a page fault when a referenced page is not in physical frames.
+- Belady's Anomaly can occur in FIFO replacement; LRU and Optimal algorithms are stack algorithms and never suffer Belady's anomaly.

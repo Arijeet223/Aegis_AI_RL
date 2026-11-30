@@ -1,0 +1,395 @@
+Critical Analysis & Architectural Improvements
+Arijeet’s core concept—combining early academic risk prediction, teacher-in-the-loop flagging, RAG-based tutoring, and RL-driven intervention—is strong for a college-level AI/ML project (especially aligned with JKLU's curriculum and buildathon standards). However, to make it genuinely functional, defensible in a viva/demo, and technically sound rather than a brittle prototype, several architectural flaws need fixing:
+
+The "Cold-Start" & Temporal RL Trap:
+
+Problem: Standard Reinforcement Learning (like Q-Learning or PPO) requires thousands of episodes to converge. Waiting 1–2 weeks per step in a student lifecycle means the RL agent will output random garbage during a live demo or single semester.
+
+Betterment: Frame this as a Contextual Multi-Armed Bandit (CMAB) (using LinUCB or Thompson Sampling) rather than full MDP Q-learning, or pre-train a Deep Q-Network (DQN) on a synthetic student trajectory simulator (5,000+ simulated episodes) and fine-tune online. Expose the Discount Factor (
+𝛾
+γ) and Exploration Rate (
+𝜖
+ϵ) in an "AI Diagnostics" drawer so evaluators can inspect the Q-values/action probabilities live.
+
+OCR Hallucination on Grade Screenshots:
+
+Problem: Blindly piping OCR output from portal screenshots into SQL corrupts the database and breaks the Random Forest feature pipeline.
+
+Betterment: Implement a Human-in-the-Loop Verification Step ("Provisional Staging"). Extract grades via PaddleOCR/Tesseract + local Ollama vision/text parsing, display editable confidence cards to the student, and only commit to SQLite/PostgreSQL once confirmed.
+
+Random Forest Explainability (Black-Box Risk):
+
+Problem: Telling a student or professor "Risk Score: 82%" without context isn't actionable.
+
+Betterment: Pair the scikit-learn Random Forest classifier with SHAP (SHapley Additive exPlanations) or feature-importance extraction so the dashboard explicitly states: "High Risk driven by: Attendance drop (-18%) and Quiz 2 trend (-14%)."
+
+Local Ollama + FAISS Stack Optimization:
+
+Problem: Relying on cloud vector DBs (Pinecone) adds latency and API key friction, while heavy LLMs will choke local Windows GPUs/CPUs.
+
+Betterment: Keep the entire AI stack 100% local and deterministic: Ollama (qwen2.5:7b or llama3.2 for chat/quizzes + nomic-embed-text for embeddings) paired with local FAISS indexes partitioned by subject_id, and SQLite (with WAL mode enabled) pre-seeded with realistic longitudinal class data.
+
+Teacher Bell Curve & Actionable Loop:
+
+Problem: A static bell curve is just a vanity metric.
+
+Betterment: Make the Gaussian distribution interactive—clicking the lower tail (
+𝜇
+−
+1.5
+𝜎
+μ−1.5σ) filters at-risk students, displays the RL agent’s recommended intervention alongside the Random Forest risk score, and lets the teacher dispatch a structured Action Card (with linked RAG study modules or an auto-generated quiz) straight to the student's inbox.
+
+Product Requirements Document (PRD): AegisLearn AI
+(Intelligent Academic Risk, RAG Tutoring & RL Intervention Platform)
+
+1. System Architecture & Tech Stack
+Frontend: Next.js 14 (App Router), Tailwind CSS, Recharts (temporal trajectories & normal distribution bell curves), Lucide Icons.
+
+Backend: Python 3.11+, FastAPI, SQLAlchemy (async), Pydantic.
+
+Database: SQLite (aegis_learn.db) with pre-seeded multi-semester synthetic class data (60 students, 5 core CSE subjects, 8 weekly checkpoints).
+
+Local AI & Vector Engine:
+
+LLM & Embeddings: Local Ollama (qwen2.5:7b for explanations/JSON quiz generation; nomic-embed-text for dense vectorization).
+
+Vector Store: Local FAISS (IndexFlatL2) persisted to disk per subject (./vector_stores/{subject_code}.index).
+
+OCR Engine: PaddleOCR (or pytesseract) + Ollama structured JSON parser for grade-sheet screenshot ingestion.
+
+ML & RL Engine:
+
+Risk Classifier: scikit-learn RandomForestClassifier with feature-contribution extraction.
+
+Intervention Agent: Tabular/Neural DQN & Epsilon-Greedy Contextual Bandit with configurable discount factor (
+𝛾
+∈
+[
+0.1
+,
+0.99
+]
+γ∈[0.1,0.99]), pre-trained on a synthetic student response environment + online reward updates.
+
+2. Database Schema (SQLite)
+SQL
+-- 1. Users & Role-Based Access
+CREATE TABLE users (
+    user_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    role TEXT CHECK(role IN ('student', 'teacher')) NOT NULL,
+    password_hash TEXT NOT NULL,
+    roll_no TEXT,
+    semester INTEGER
+);
+
+-- 2. Subjects
+CREATE TABLE subjects (
+    subject_id TEXT PRIMARY KEY,
+    code TEXT UNIQUE NOT NULL, -- e.g., CS301
+    name TEXT NOT NULL,        -- e.g., Database Management Systems
+    teacher_id TEXT REFERENCES users(user_id)
+);
+
+-- 3. Temporal Academic Telemetry (Weekly/Bi-weekly snapshots for Charts & ML)
+CREATE TABLE academic_records (
+    record_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id TEXT REFERENCES users(user_id),
+    subject_id TEXT REFERENCES subjects(subject_id),
+    recorded_at DATE NOT NULL,          -- Enables "2 months ago vs Now" temporal chart
+    marks_obtained REAL NOT NULL,       -- Normalized 0-100
+    attendance_pct REAL NOT NULL,       -- 0-100
+    weekly_study_hours REAL NOT NULL,   -- Self-reported / portal tracked
+    quiz_avg REAL NOT NULL,             -- 0-100
+    assignment_completion REAL NOT NULL -- 0-100
+);
+
+-- 4. OCR Provisional Staging (Before Student Confirms)
+CREATE TABLE ocr_staging (
+    staging_id TEXT PRIMARY KEY,
+    student_id TEXT REFERENCES users(user_id),
+    extracted_json TEXT NOT NULL,
+    confidence_score REAL,
+    status TEXT CHECK(status IN ('pending', 'confirmed', 'rejected')) DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 5. RAG Knowledge Base Documents
+CREATE TABLE study_materials (
+    doc_id TEXT PRIMARY KEY,
+    subject_id TEXT REFERENCES subjects(subject_id),
+    uploader_id TEXT REFERENCES users(user_id),
+    uploader_role TEXT CHECK(uploader_role IN ('student', 'teacher')),
+    title TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    chunk_count INTEGER,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 6. RL Intervention Logs & Reward Tracking
+CREATE TABLE rl_interventions (
+    intervention_id TEXT PRIMARY KEY,
+    student_id TEXT REFERENCES users(user_id),
+    subject_id TEXT REFERENCES subjects(subject_id),
+    state_vector TEXT NOT NULL,         -- JSON: [marks, attendance, hours, quiz_avg, risk_prob]
+    action_taken INTEGER NOT NULL,      -- 0: Study Plan, 1: Practice Quiz, 2: RAG Material, 3: Teacher Mentoring
+    q_values_json TEXT NOT NULL,        -- JSON array of Q-values for explainability
+    discount_factor REAL DEFAULT 0.9,
+    baseline_score REAL NOT NULL,
+    followup_score REAL,                -- Filled after 1-2 weeks (or simulated step)
+    reward REAL,                        -- Calculated delta improvement
+    status TEXT CHECK(status IN ('active', 'evaluated')) DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 7. Teacher-to-Student Inbox & Action Alerts
+CREATE TABLE inbox_messages (
+    msg_id TEXT PRIMARY KEY,
+    sender_id TEXT REFERENCES users(user_id),
+    receiver_id TEXT REFERENCES users(user_id),
+    subject_id TEXT REFERENCES subjects(subject_id),
+    intervention_id TEXT REFERENCES rl_interventions(intervention_id),
+    priority TEXT CHECK(priority IN ('normal', 'attention_required')) DEFAULT 'normal',
+    topic_focus TEXT NOT NULL,
+    message_body TEXT NOT NULL,
+    is_read BOOLEAN DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+3. Core Functional Specifications
+Module A: Auth & Pre-Seeded Demo Environment
+Dual-Role Login Screen: One-click demo switcher ("Login as Student: Aarav Sharma" / "Login as Prof. Verma") alongside standard credential login.
+
+Seed Script (seed_db.py): Populates 60 students across 4 performance archetypes (Consistent High-Flyers, Gradual Decliners, Attendance Risk, Late Improvers) with 8 timestamps spanning the past 10 weeks so temporal line charts, bell curves, and Random Forest training work out-of-the-box on first boot.
+
+Module B: OCR Grade Scanner with Confirmation Gate
+Student uploads a semester grade-card screenshot (PNG/JPG).
+
+POST /api/ocr/parse-grades runs OCR and passes raw text to Ollama (qwen2.5:7b with JSON schema enforcement) to map {subject_code, subject_name, marks, attendance}.
+
+UI renders editable cards with confidence badges; clicking "Confirm & Sync" commits rows to academic_records and triggers an immediate Random Forest + RL re-evaluation.
+
+Module C: Predictive Risk Engine (Random Forest)
+Feature Vector (
+𝑋
+X): [latest_marks, marks_slope_4wk, attendance_pct, weekly_study_hours, quiz_avg, assignment_completion].
+
+Target (
+𝑦
+y): Binary (1 = At-Risk if final/next-checkpoint score 
+<
+50
+%
+<50% or drop 
+>
+15
+%
+>15%, else 0).
+
+Output: Risk probability (
+0
+–
+100
+%
+0–100%), Risk Tier (Safe, Watchlist, High Risk), and top 2 contributing negative factors.
+
+Module D: Reinforcement Learning Intervention Engine
+State Space (
+𝑆
+S): Discretized/normalized 5D vector [marks_norm, attendance_norm, study_hours_norm, quiz_norm, rf_risk_prob].
+
+Action Space (
+𝐴
+A):
+
+A0: Generate 7-Day Personalized Study Schedule
+
+A1: Assign Adaptive 5-Question RAG Practice Quiz
+
+A2: Recommend Curated Subject Notes & Concept Breakdown
+
+A3: Escalate for 1-on-1 Teacher Mentoring
+
+Bellman Update & Reward Function:
+
+Reward 
+𝑅
+=
+(
+𝑆
+𝑚
+𝑎
+𝑟
+𝑘
+𝑠
+′
+−
+𝑆
+𝑚
+𝑎
+𝑟
+𝑘
+𝑠
+)
+×
+1.5
++
+(
+𝑆
+𝑞
+𝑢
+𝑖
+𝑧
+′
+−
+𝑆
+𝑞
+𝑢
+𝑖
+𝑧
+)
+−
+ActionCost
+R=(S 
+marks
+′
+​
+ −S 
+marks
+​
+ )×1.5+(S 
+quiz
+′
+​
+ −S 
+quiz
+​
+ )−ActionCost
+
+Update rule: 
+𝑄
+(
+𝑠
+,
+𝑎
+)
+←
+𝑄
+(
+𝑠
+,
+𝑎
+)
++
+𝛼
+[
+𝑅
++
+𝛾
+max
+⁡
+𝑎
+′
+𝑄
+(
+𝑠
+′
+,
+𝑎
+′
+)
+−
+𝑄
+(
+𝑠
+,
+𝑎
+)
+]
+Q(s,a)←Q(s,a)+α[R+γmax 
+a 
+′
+ 
+​
+ Q(s 
+′
+ ,a 
+′
+ )−Q(s,a)]
+
+Demo Simulator Control: Includes a "Simulate +2 Weeks Outcome" button on the dashboard so evaluators can test how student compliance/improvement updates 
+𝑄
+(
+𝑠
+,
+𝑎
+)
+Q(s,a) weights in real time under different discount factors (
+𝛾
+γ).
+
+Module E: Subject-Scoped Ollama + FAISS RAG Tutor & Quizzer
+Ingestion (POST /api/rag/upload): Accepts PDF/TXT/MD notes from teachers (tagged Verified Faculty Note) or students (tagged Peer Note). Chunks text (512 tokens, 64 overlap), embeds via Ollama nomic-embed-text, and appends to ./vector_stores/{subject_id}.index.
+
+Subject Tutor (POST /api/rag/chat): Retrieves top-4 chunks for the active subject, prioritizes Verified Faculty Note chunks, and streams grounded answers via qwen2.5:7b with inline source citations.
+
+Auto-Quizzer (POST /api/rag/quiz): Generates a 5-MCQ diagnostic quiz from retrieved chunks on weak topics; submitting answers automatically logs quiz_avg into academic_records.
+
+Module F: Student & Teacher Dashboards
+Student Dashboard:
+
+Temporal Trajectory Chart: Multi-line Recharts graph comparing subject scores across the last 8 weeks ("2 Months Ago vs. Today") with a shaded "Safe Zone" threshold.
+
+RL Recommendation Banner: Displays the agent's chosen action (e.g., "Recommended Action: Take 10-min DBMS Normalization Quiz — Expected +12% score lift").
+
+Priority Inbox: Highlighted action cards when a teacher flags the student for extra attention.
+
+AI Study Room: Split-pane subject note uploader, RAG chat tutor, and instant quiz modal.
+
+Teacher Dashboard:
+
+Class Bell Curve (Normal Distribution): Plots class mean (
+𝜇
+μ), standard deviation (
+𝜎
+σ), and student markers along the Gaussian curve per subject. Clicking any student node opens their diagnostic drawer.
+
+Student Roster & Risk Matrix: Sortable table showing RF Risk Score, 4-week trend arrow, RL suggested action, and a "Flag for Attention" button.
+
+Intervention Composer Modal: Pre-fills the RL agent's suggested topic/material and dispatches an urgent inbox alert to the student.
+
+4. Build & Directory Structure
+Plaintext
+aegis-learn/
+├── backend/
+│   ├── main.py                  # FastAPI entry point & CORS
+│   ├── database.py              # SQLite connection & schema init
+│   ├── seed_db.py               # Generates 60 students + 8-week temporal records
+│   ├── ml/
+│   │   ├── risk_model.py        # Random Forest training & inference
+│   │   └── rl_agent.py          # Q-Learning / DQN agent + reward simulator
+│   ├── rag/
+│   │   ├── vector_store.py      # FAISS index manager + Ollama embeddings
+│   │   └── tutor_service.py     # Ollama chat & structured JSON quiz generator
+│   └── ocr/
+│       └── grade_parser.py      # PaddleOCR + Ollama structured extraction
+└── frontend/
+    ├── src/app/
+    │   ├── page.tsx             # Dual-role Student/Teacher Login
+    │   ├── student/page.tsx     # Temporal charts, Inbox, RAG Tutor, OCR Upload
+    │   └── teacher/page.tsx     # Bell Curve, Student Roster, Flag Modal, RL Inspector
+    └── src/components/
+        ├── BellCurveChart.tsx
+        ├── TemporalChart.tsx
+        └── RagTutorDrawer.tsx
+5. Execution Milestones (Build Order)
+Milestone 1 (Data & ML Core): Build database.py, seed_db.py, risk_model.py, and rl_agent.py (pre-trained on 5,000 synthetic student episodes and saved as rl_policy.json / .pt).
+
+Milestone 2 (Ollama RAG & OCR Pipeline): Connect local Ollama (qwen2.5:7b + nomic-embed-text), implement FAISS persistence per subject, and test grade screenshot extraction.
+
+Milestone 3 (FastAPI Endpoints): Expose REST routes for auth, dashboard telemetry, teacher flagging, RAG chat/quiz, and the "+2 Weeks RL Reward Simulator."
+
+Milestone 4 (Next.js UI): Build the dual-role dashboards with Recharts temporal and Gaussian bell-curve visualizations.
+
+Would you like me to generate the complete runnable Python backend (seed_db.py, risk_model.py, rl_agent.py, and main.py with Ollama RAG) first so you and Arijeet can spin up the core engine immediately?

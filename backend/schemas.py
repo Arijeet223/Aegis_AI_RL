@@ -12,6 +12,14 @@ class LoginRequest(BaseModel):
     demo_role: Literal["student", "teacher"] | None = None
 
 
+class RegisterStudentRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    email: str = Field(min_length=4, max_length=150)
+    password: str = Field(min_length=4, max_length=100)
+    roll_no: str = Field(min_length=2, max_length=40)
+    semester: int = Field(default=5, ge=1, le=10)
+
+
 class UserOut(BaseModel):
     user_id: str
     name: str
@@ -26,6 +34,39 @@ class SubjectOut(BaseModel):
     code: str
     name: str
     teacher_id: str
+
+
+class MarkingComponentIn(BaseModel):
+    component_id: str | None = None
+    name: str = Field(min_length=1, max_length=80)
+    weight_pct: float = Field(ge=0, le=100)
+    max_marks: float = Field(default=100.0, gt=0, le=1000)
+
+
+class CreateSubjectRequest(BaseModel):
+    code: str = Field(min_length=2, max_length=20)
+    name: str = Field(min_length=2, max_length=120)
+    teacher_id: str = "T001"
+    components: list[MarkingComponentIn] = Field(default_factory=list)
+
+
+class UpdateSubjectRequest(BaseModel):
+    code: str | None = Field(default=None, min_length=2, max_length=20)
+    name: str | None = Field(default=None, min_length=2, max_length=120)
+    components: list[MarkingComponentIn] | None = None
+
+
+class ComponentScoreInput(BaseModel):
+    component_id: str
+    marks_obtained: float = Field(ge=0, le=1000)
+
+
+class SubmitEvaluationsRequest(BaseModel):
+    student_id: str
+    subject_id: str
+    recorded_at: str | None = None
+    attendance_pct: float | None = Field(default=None, ge=0, le=100)
+    scores: list[ComponentScoreInput] = Field(min_length=1)
 
 
 class OcrParsedEntry(BaseModel):

@@ -36,6 +36,22 @@ class DashboardService:
             (student_id,),
         )
         subjects = self.db.fetch_all("SELECT * FROM subjects ORDER BY code ASC")
+        comp_rows = self.db.fetch_all(
+            "SELECT * FROM marking_components ORDER BY component_id ASC"
+        )
+        score_rows = self.db.fetch_all(
+            "SELECT component_id, marks_obtained, recorded_at FROM component_scores "
+            "WHERE student_id = ?",
+            (student_id,),
+        )
+        score_map = {s["component_id"]: s for s in score_rows}
+        comp_by_subject: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for comp in comp_rows:
+            entry = dict(comp)
+            saved = score_map.get(comp["component_id"])
+            entry["submitted_marks"] = round(float(saved["marks_obtained"]), 1) if saved else None
+            entry["recorded_at"] = str(saved["recorded_at"]) if saved else None
+            comp_by_subject[comp["subject_id"]].append(entry)
         rows = self.db.fetch_all(
             "SELECT * FROM academic_records WHERE student_id = ? "
             "ORDER BY recorded_at ASC, record_id ASC",
@@ -70,6 +86,7 @@ class DashboardService:
                 "assignment_completion": round(float(latest.get("assignment_completion", 0)), 1),
                 "risk": risk,
                 "rl_recommendation": rl_rec,
+                "marking_components": comp_by_subject.get(sub["subject_id"], []),
             })
 
         highest = max(subject_cards, key=lambda c: c["risk"]["risk_prob"], default=None)
@@ -98,6 +115,14 @@ class DashboardService:
     def get_teacher_dashboard(self, subject_id: str | None = None) -> dict[str, Any]:
         """Build class Gaussian bell curve, sortable student roster, and RL diagnostics."""
         subjects = self.db.fetch_all("SELECT * FROM subjects ORDER BY code ASC")
+        comp_rows = self.db.fetch_all(
+            "SELECT * FROM marking_components ORDER BY component_id ASC"
+        )
+        comp_by_subject: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for comp in comp_rows:
+            comp_by_subject[comp["subject_id"]].append(comp)
+        for sub in subjects:
+            sub["marking_components"] = comp_by_subject.get(sub["subject_id"], [])
         active_sub = next((s for s in subjects if s["subject_id"] == subject_id), subjects[0])
         students = self.db.fetch_all(
             "SELECT user_id, name, email, roll_no, semester FROM users "

@@ -69,24 +69,24 @@ export function FlagModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
       <form
         onSubmit={handleSend}
-        className="bg-white border border-slate-200 rounded-xl w-full max-w-lg p-5 space-y-4"
+        className="bg-white border border-stone-200 rounded-xl w-full max-w-lg p-5 space-y-4"
       >
-        <div className="flex items-start justify-between border-b border-slate-200 pb-3">
+        <div className="flex items-start justify-between border-b border-stone-200 pb-3">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">
+            <h3 className="text-base font-semibold text-stone-900">
               Flag {student.name} for Attention
             </h3>
-            <p className="text-xs text-slate-500 font-mono">
+            <p className="text-xs text-stone-500 font-mono">
               {student.roll_no} · {subject.code} · Risk {student.risk_pct}%
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-500 hover:bg-slate-100"
+            className="p-1 rounded-lg text-stone-500 hover:bg-stone-100"
           >
             <X className="w-4 h-4" />
           </button>
@@ -94,11 +94,11 @@ export function FlagModal({
 
         <div className="space-y-3 text-xs">
           <label className="block">
-            <span className="font-medium text-slate-700">RL Intervention Action</span>
+            <span className="font-medium text-stone-700">RL Intervention Action</span>
             <select
               value={actionId}
               onChange={(e) => setActionId(Number(e.target.value))}
-              className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+              className="mt-1 w-full px-3 py-2 border border-stone-300 rounded-lg bg-white"
             >
               {actions.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -109,13 +109,13 @@ export function FlagModal({
           </label>
 
           <label className="block">
-            <span className="font-medium text-slate-700">Alert Priority</span>
+            <span className="font-medium text-stone-700">Alert Priority</span>
             <select
               value={priority}
               onChange={(e) =>
                 setPriority(e.target.value as "attention_required" | "normal")
               }
-              className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+              className="mt-1 w-full px-3 py-2 border border-stone-300 rounded-lg bg-white"
             >
               <option value="attention_required">Attention Required (Priority Banner)</option>
               <option value="normal">Normal Advisory</option>
@@ -123,30 +123,30 @@ export function FlagModal({
           </label>
 
           <label className="block">
-            <span className="font-medium text-slate-700">Topic Focus</span>
+            <span className="font-medium text-stone-700">Topic Focus</span>
             <input
               type="text"
               value={topicFocus}
               onChange={(e) => setTopicFocus(e.target.value)}
               required
-              className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg"
+              className="mt-1 w-full px-3 py-2 border border-stone-300 rounded-lg"
             />
           </label>
 
           <label className="block">
-            <span className="font-medium text-slate-700">Message to Student Inbox</span>
+            <span className="font-medium text-stone-700">Message to Student Inbox</span>
             <textarea
               rows={4}
               value={messageBody}
               onChange={(e) => setMessageBody(e.target.value)}
               required
-              className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg"
+              className="mt-1 w-full px-3 py-2 border border-stone-300 rounded-lg"
             />
           </label>
         </div>
 
         {error && (
-          <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded p-2">
+          <p className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded p-2">
             {error}
           </p>
         )}
@@ -155,14 +155,14 @@ export function FlagModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-medium text-slate-700"
+            className="px-4 py-2 rounded-lg border border-stone-300 text-xs font-medium text-stone-700"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={sending}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cobalt-800 hover:bg-cobalt-900 text-white text-xs font-medium disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sage-700 hover:bg-sage-800 text-white text-xs font-medium disabled:opacity-60"
           >
             <Send className="w-3.5 h-3.5" />
             {sending ? "Dispatching..." : "Dispatch Inbox Alert"}

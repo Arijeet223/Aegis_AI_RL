@@ -24,6 +24,23 @@ CREATE TABLE IF NOT EXISTS subjects (
     name TEXT NOT NULL,
     teacher_id TEXT REFERENCES users(user_id)
 );
+CREATE TABLE IF NOT EXISTS marking_components (
+    component_id TEXT PRIMARY KEY,
+    subject_id TEXT NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    weight_pct REAL NOT NULL,
+    max_marks REAL NOT NULL DEFAULT 100
+);
+CREATE TABLE IF NOT EXISTS component_scores (
+    score_id TEXT PRIMARY KEY,
+    student_id TEXT NOT NULL REFERENCES users(user_id),
+    subject_id TEXT NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
+    component_id TEXT NOT NULL REFERENCES marking_components(component_id) ON DELETE CASCADE,
+    marks_obtained REAL NOT NULL,
+    recorded_at DATE NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(student_id, subject_id, component_id)
+);
 CREATE TABLE IF NOT EXISTS academic_records (
     record_id INTEGER PRIMARY KEY AUTOINCREMENT,
     student_id TEXT REFERENCES users(user_id),

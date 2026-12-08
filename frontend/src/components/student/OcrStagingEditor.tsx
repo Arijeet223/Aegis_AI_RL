@@ -45,7 +45,7 @@ export function OcrStagingEditor({
               <span
                 className={`px-2 py-0.5 rounded font-mono ${
                   entry.confidence >= 0.8
-                    ? "bg-teal-50 text-teal-700"
+                    ? "bg-sage-50 text-sage-800"
                     : "bg-amber-50 text-amber-800"
                 }`}
               >
@@ -113,7 +113,7 @@ export function OcrStagingEditor({
           type="button"
           onClick={onConfirm}
           disabled={busy}
-          className="flex-1 py-2 px-3 rounded-lg bg-cobalt-800 hover:bg-cobalt-900 text-white text-xs font-medium disabled:opacity-60"
+          className="flex-1 py-2 px-3 rounded-lg bg-sage-700 hover:bg-sage-800 text-white text-xs font-medium disabled:opacity-60"
         >
           Confirm &amp; Sync
         </button>

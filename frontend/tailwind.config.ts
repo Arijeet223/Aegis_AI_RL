@@ -13,12 +13,14 @@ const config: Config = {
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       colors: {
-        cobalt: {
-          50: "#EEF2FF",
-          100: "#E0E7FF",
-          700: "#1D4ED8",
-          800: "#1E3A8A",
-          900: "#172554",
+        sage: {
+          50: "#EFF5F2",
+          100: "#DCE9E2",
+          200: "#BFD6CB",
+          600: "#356859",
+          700: "#2B5649",
+          800: "#22453B",
+          900: "#19352D",
         },
       },
     },

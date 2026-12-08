@@ -49,11 +49,11 @@ class TutorService:
     async def retrieve_with_fallback(
         self, subject_id: str, subject_code: str, query: str
     ) -> tuple[list[dict[str, Any]], bool]:
-        """Fetch top-4 FAISS chunks, falling back to disk starter notes if Ollama is off."""
+        """Fetch top-4 FAISS chunks, falling back to disk starter notes if FAISS is empty."""
         try:
             await self.ensure_subject_seeded(subject_id, subject_code)
             chunks = await self.rag_store.retrieve(subject_code, query, top_k=4)
-            return chunks, True
+            return chunks, self.rag_store.last_embed_used_ollama
         except Exception:
             title, text = STARTER_NOTES.get(subject_id, ("Faculty Notes", ""))
             chunks = (

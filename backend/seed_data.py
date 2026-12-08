@@ -84,11 +84,40 @@ class DemoSeeder:
     def __init__(self, db: DatabaseManager) -> None:
         self.db = db
 
+    def ensure_default_marking_components(self) -> None:
+        """Seed default marking components for any subject lacking them."""
+        defaults = [
+            ("Midterm", 30.0, 100.0),
+            ("Endterm", 40.0, 100.0),
+            ("Quizzes", 15.0, 100.0),
+            ("Assignments", 15.0, 100.0),
+        ]
+        subjects = self.db.fetch_all("SELECT subject_id FROM subjects")
+        existing = {
+            row["subject_id"]
+            for row in self.db.fetch_all("SELECT DISTINCT subject_id FROM marking_components")
+        }
+        to_insert: list[tuple[object, ...]] = []
+        for sub in subjects:
+            sub_id = sub["subject_id"]
+            if sub_id in existing:
+                continue
+            for idx, (name, weight_pct, max_marks) in enumerate(defaults, start=1):
+                to_insert.append((f"{sub_id}_COMP_{idx}", sub_id, name, weight_pct, max_marks))
+        if to_insert:
+            with self.db.transaction() as conn:
+                conn.executemany(
+                    "INSERT INTO marking_components (component_id, subject_id, name, weight_pct, max_marks) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    to_insert,
+                )
+
     def seed_if_empty(self) -> bool:
         """Populate demo records only when the users table is empty."""
         write_starter_notes(STARTER_NOTES_DIR)
         row = self.db.fetch_one("SELECT COUNT(*) AS cnt FROM users")
         if row and row["cnt"] > 0:
+            self.ensure_default_marking_components()
             return False
 
         pw = hash_password("aegis123")
@@ -161,4 +190,5 @@ class DemoSeeder:
                     "5-question RAG quiz on Normalization and review the Faculty Note before Friday.",
                 ),
             )
+        self.ensure_default_marking_components()
         return True

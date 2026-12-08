@@ -33,13 +33,13 @@ export function BellCurveChart({
   );
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-5">
+    <section className="bg-white border border-stone-200 rounded-xl p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-stone-900">
             Class Score Distribution ({subjectCode})
           </h2>
-          <p className="text-xs text-slate-500 font-mono mt-0.5">
+          <p className="text-xs text-stone-500 font-mono mt-0.5">
             μ = {bellCurve.mean}% · σ = {bellCurve.std} · Lower-Tail Cutoff (μ − 1.5σ) ={" "}
             {bellCurve.tail_cutoff}%
           </p>
@@ -50,7 +50,7 @@ export function BellCurveChart({
           onClick={onToggleTailFilter}
           className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
             tailFilter
-              ? "bg-rose-600 text-white border-rose-600"
+              ? "bg-rose-700 text-white border-rose-700"
               : "bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100"
           }`}
         >
@@ -63,13 +63,13 @@ export function BellCurveChart({
       <div className="h-60 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={bellCurve.curve} margin={{ top: 12, right: 16, left: -16, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E7E5E4" />
             <XAxis
               dataKey="score"
-              tick={{ fontSize: 11, fill: "#64748B" }}
+              tick={{ fontSize: 11, fill: "#78716C" }}
               tickFormatter={(v) => `${v}%`}
             />
-            <YAxis tick={{ fontSize: 11, fill: "#64748B" }} />
+            <YAxis tick={{ fontSize: 11, fill: "#78716C" }} />
             <Tooltip
               formatter={(val: number) => [`${val.toFixed(2)}`, "Density"]}
               labelFormatter={(lbl) => `Score: ${lbl}%`}
@@ -77,35 +77,35 @@ export function BellCurveChart({
             <ReferenceArea
               x1={10}
               x2={Math.max(12, Math.round(bellCurve.tail_cutoff))}
-              fill="#DC2626"
-              fillOpacity={0.1}
+              fill="#B9382C"
+              fillOpacity={0.09}
             />
             <ReferenceLine
               x={Math.round(bellCurve.mean)}
-              stroke="#1E3A8A"
+              stroke="#2E5A4C"
               strokeDasharray="4 4"
-              label={{ value: `μ ${bellCurve.mean}%`, position: "top", fontSize: 11, fill: "#1E3A8A" }}
+              label={{ value: `μ ${bellCurve.mean}%`, position: "top", fontSize: 11, fill: "#2E5A4C" }}
             />
             <ReferenceLine
               x={Math.round(bellCurve.tail_cutoff)}
-              stroke="#DC2626"
+              stroke="#B9382C"
               strokeDasharray="3 3"
-              label={{ value: "μ−1.5σ", position: "insideTopLeft", fontSize: 11, fill: "#DC2626" }}
+              label={{ value: "μ−1.5σ", position: "insideTopLeft", fontSize: 11, fill: "#B9382C" }}
             />
             <Area
               type="monotone"
               dataKey="density"
-              stroke="#1E3A8A"
+              stroke="#2E5A4C"
               strokeWidth={2}
-              fill="#1E3A8A"
+              fill="#2E5A4C"
               fillOpacity={0.14}
             />
           </AreaChart>
         </ResponsiveContainer>
       </div>
 
-      <div className="mt-4 border-t border-slate-200 pt-3">
-        <p className="text-xs text-slate-600 mb-2">
+      <div className="mt-4 border-t border-stone-200 pt-3">
+        <p className="text-xs text-stone-600 mb-2">
           Click a student marker in the lower tail or watchlist to inspect diagnostics:
         </p>
         <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
@@ -120,14 +120,14 @@ export function BellCurveChart({
                   ? "border-rose-200 bg-rose-50 text-rose-800"
                   : m.risk_tier === "Watchlist"
                   ? "border-amber-200 bg-amber-50 text-amber-800"
-                  : "border-slate-200 bg-slate-50 text-slate-700";
+                  : "border-stone-200 bg-stone-50 text-stone-700";
               return (
                 <button
                   key={m.student_id}
                   type="button"
                   onClick={() => onSelectStudent(m.student_id)}
                   className={`px-2 py-1 rounded text-[11px] font-mono border transition-all ${pillStyle} ${
-                    selected ? "ring-2 ring-cobalt-700" : ""
+                    selected ? "ring-2 ring-sage-700" : ""
                   }`}
                 >
                   {m.name.split(" ")[0]} ({m.score}%)

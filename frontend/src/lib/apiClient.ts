@@ -1,4 +1,10 @@
-import type { StudentDashboardData, TeacherDashboardData, User } from "@/types";
+import type {
+  MarkingComponent,
+  StudentDashboardData,
+  SubjectInfo,
+  TeacherDashboardData,
+  User,
+} from "@/types";
 
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
@@ -50,6 +56,20 @@ export async function loginCredentials(
   });
 }
 
+export async function registerStudent(payload: {
+  name: string;
+  email: string;
+  password: string;
+  roll_no: string;
+  semester: number;
+}): Promise<{ user: User }> {
+  return apiRequest("/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function fetchStudentDashboard(
   studentId: string
 ): Promise<StudentDashboardData> {
@@ -82,6 +102,53 @@ export async function flagStudentAttention(payload: {
   discount_factor: number;
 }): Promise<{ msg_id: string; intervention_id: string }> {
   return apiRequest("/api/teacher/flag", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createSubject(payload: {
+  code: string;
+  name: string;
+  teacher_id?: string;
+  components: MarkingComponent[];
+}): Promise<{ subject: SubjectInfo }> {
+  return apiRequest("/api/subjects", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateSubject(
+  subjectId: string,
+  payload: {
+    code?: string;
+    name?: string;
+    components?: MarkingComponent[];
+  }
+): Promise<{ subject: SubjectInfo }> {
+  return apiRequest(`/api/subjects/${encodeURIComponent(subjectId)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function submitEvaluationScores(payload: {
+  student_id: string;
+  subject_id: string;
+  recorded_at?: string;
+  attendance_pct?: number;
+  scores: Array<{ component_id: string; marks_obtained: number }>;
+}): Promise<{
+  ok: boolean;
+  subject_id: string;
+  recorded_at: string;
+  weighted_marks: number;
+}> {
+  return apiRequest("/api/student/evaluations", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

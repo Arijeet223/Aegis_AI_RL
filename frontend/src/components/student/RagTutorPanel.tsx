@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Brain, Send, Sparkles } from "lucide-react";
+import { BookOpen, Send } from "lucide-react";
 import { NoteUploader } from "@/components/student/NoteUploader";
 import { streamRagChat } from "@/lib/api";
 import type { RagCitation, StudyMaterial, SubjectCard } from "@/types";
@@ -82,15 +82,15 @@ export function RagTutorPanel({
   return (
     <section
       id="ai-study-room"
-      className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
+      className="bg-white border border-stone-200 rounded-xl p-5 space-y-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-            <Brain className="w-4 h-4 text-cobalt-800" />
-            AI Study Room (Ollama + Subject FAISS)
+          <h2 className="text-base font-semibold text-stone-900 flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-sage-700" />
+            Subject Study Room (Ollama + Subject FAISS)
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-stone-500">
             Grounded answers prioritize Verified Faculty Notes over Peer Notes.
           </p>
         </div>
@@ -99,7 +99,7 @@ export function RagTutorPanel({
           <select
             value={activeSubject?.subject_id || ""}
             onChange={(e) => onSubjectChange(e.target.value)}
-            className="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded-lg bg-white"
+            className="px-3 py-1.5 text-xs font-medium border border-stone-300 rounded-lg bg-white text-stone-800"
           >
             {subjects.map((sub) => (
               <option key={sub.subject_id} value={sub.subject_id}>
@@ -110,9 +110,8 @@ export function RagTutorPanel({
           <button
             type="button"
             onClick={() => onOpenQuiz()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cobalt-800 hover:bg-cobalt-900 text-white text-xs font-medium"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sage-700 hover:bg-sage-800 text-white text-xs font-medium"
           >
-            <Sparkles className="w-3.5 h-3.5" />
             Launch 5-Q Diagnostic Quiz
           </button>
         </div>
@@ -129,9 +128,9 @@ export function RagTutorPanel({
         <div className="lg:col-span-8 flex flex-col justify-between min-h-[300px]">
           <div className="space-y-3 max-h-72 overflow-y-auto pr-1 mb-3">
             {messages.length === 0 ? (
-              <div className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-4">
+              <div className="text-xs text-stone-600 bg-[#F7F5F0] border border-stone-200 rounded-lg p-4">
                 Ask any concept question in{" "}
-                <span className="font-mono font-semibold text-slate-700">
+                <span className="font-mono font-semibold text-stone-800">
                   {activeSubject?.code}
                 </span>{" "}
                 (for example: &ldquo;Explain BCNF vs 3NF with an example&rdquo;). Answers cite
@@ -143,8 +142,8 @@ export function RagTutorPanel({
                   key={idx}
                   className={`p-3 rounded-lg text-xs leading-relaxed ${
                     m.role === "user"
-                      ? "bg-cobalt-50 border border-cobalt-100 text-slate-900 ml-8"
-                      : "bg-slate-50 border border-slate-200 text-slate-800 mr-4"
+                      ? "bg-sage-50 border border-sage-200 text-stone-900 ml-8"
+                      : "bg-[#F7F5F0] border border-stone-200 text-stone-800 mr-4"
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{m.content || "Thinking..."}</p>
@@ -153,7 +152,7 @@ export function RagTutorPanel({
                       {m.citations.map((c, ci) => (
                         <span
                           key={ci}
-                          className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-mono text-slate-600"
+                          className="px-2 py-0.5 rounded bg-white border border-stone-200 text-[11px] font-mono text-stone-600"
                         >
                           {c.title} ({c.role_tag})
                         </span>
@@ -171,12 +170,12 @@ export function RagTutorPanel({
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder={`Ask ${activeSubject?.code} tutor a question...`}
-              className="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cobalt-700"
+              className="flex-1 px-3 py-2 text-xs border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-600"
             />
             <button
               type="submit"
               disabled={streaming || !question.trim()}
-              className="px-3.5 py-2 rounded-lg bg-cobalt-800 hover:bg-cobalt-900 text-white text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-60"
+              className="px-3.5 py-2 rounded-lg bg-sage-700 hover:bg-sage-800 text-white text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-60"
             >
               <Send className="w-3.5 h-3.5" />
               Ask

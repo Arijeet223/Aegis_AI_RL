@@ -10,11 +10,22 @@ export interface User {
   semester?: number | null;
 }
 
+export interface MarkingComponent {
+  component_id?: string;
+  subject_id?: string;
+  name: string;
+  weight_pct: number;
+  max_marks: number;
+  submitted_marks?: number | null;
+  recorded_at?: string | null;
+}
+
 export interface SubjectInfo {
   subject_id: string;
   code: string;
   name: string;
   teacher_id: string;
+  marking_components?: MarkingComponent[];
 }
 
 export interface RiskSummary {
@@ -52,6 +63,7 @@ export interface SubjectCard {
   assignment_completion: number;
   risk: RiskSummary;
   rl_recommendation: RlRecommendation;
+  marking_components?: MarkingComponent[];
 }
 
 export interface InboxMessage {

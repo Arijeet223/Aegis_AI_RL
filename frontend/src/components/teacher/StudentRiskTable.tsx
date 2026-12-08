@@ -43,26 +43,26 @@ export function StudentRiskTable({
   }, [roster, tailFilter, tailCutoff, tierFilter, query, sortBy]);
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-5">
+    <section className="bg-white border border-stone-200 rounded-xl p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-base font-semibold text-stone-900">
           Student Roster & Risk Matrix ({rows.length})
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-2.5" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name or roll..."
-              className="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg w-44"
+              className="pl-8 pr-3 py-1.5 text-xs border border-stone-300 rounded-lg w-44"
             />
           </div>
           <select
             value={tierFilter}
             onChange={(e) => setTierFilter(e.target.value as "ALL" | RiskTier)}
-            className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
+            className="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
           >
             <option value="ALL">All Tiers</option>
             <option value="High Risk">High Risk</option>
@@ -72,7 +72,7 @@ export function StudentRiskTable({
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "risk" | "marks" | "attendance")}
-            className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
+            className="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white"
           >
             <option value="risk">Sort: Highest Risk</option>
             <option value="marks">Sort: Lowest Marks</option>
@@ -81,9 +81,9 @@ export function StudentRiskTable({
         </div>
       </div>
 
-      <div className="overflow-x-auto max-h-[420px] overflow-y-auto border border-slate-200 rounded-lg">
+      <div className="overflow-x-auto max-h-[420px] overflow-y-auto border border-stone-200 rounded-lg">
         <table className="w-full text-left border-collapse text-xs">
-          <thead className="bg-slate-50 text-slate-600 sticky top-0 border-b border-slate-200">
+          <thead className="bg-[#F7F5F0] text-stone-600 sticky top-0 border-b border-stone-200">
             <tr>
               <th className="py-2.5 px-3 font-semibold">Student</th>
               <th className="py-2.5 px-3 font-semibold">Marks</th>
@@ -94,7 +94,7 @@ export function StudentRiskTable({
               <th className="py-2.5 px-3 font-semibold text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-stone-100">
             {rows.map((stu) => {
               const selected = stu.student_id === selectedId;
               return (
@@ -102,12 +102,12 @@ export function StudentRiskTable({
                   key={stu.student_id}
                   onClick={() => onSelect(stu)}
                   className={`cursor-pointer transition-colors ${
-                    selected ? "bg-cobalt-50/60" : "hover:bg-slate-50"
+                    selected ? "bg-sage-50/70" : "hover:bg-stone-50"
                   }`}
                 >
                   <td className="py-2.5 px-3">
-                    <p className="font-medium text-slate-900">{stu.name}</p>
-                    <p className="text-[11px] font-mono text-slate-500">{stu.roll_no}</p>
+                    <p className="font-medium text-stone-900">{stu.name}</p>
+                    <p className="text-[11px] font-mono text-stone-500">{stu.roll_no}</p>
                   </td>
                   <td className="py-2.5 px-3 font-mono font-semibold tabular-nums">
                     {stu.marks}%
@@ -115,7 +115,7 @@ export function StudentRiskTable({
                   <td className="py-2.5 px-3 font-mono tabular-nums">
                     <span
                       className={`inline-flex items-center gap-0.5 ${
-                        stu.trend_4wk >= 0 ? "text-teal-700" : "text-rose-700"
+                        stu.trend_4wk >= 0 ? "text-sage-700" : "text-rose-700"
                       }`}
                     >
                       {stu.trend_4wk >= 0 ? (
@@ -130,7 +130,7 @@ export function StudentRiskTable({
                   <td className="py-2.5 px-3">
                     <RiskBadge tier={stu.risk_tier} pct={stu.risk_pct} />
                   </td>
-                  <td className="py-2.5 px-3 text-slate-700">
+                  <td className="py-2.5 px-3 text-stone-700">
                     {stu.rl_recommendation.short_label}
                   </td>
                   <td className="py-2.5 px-3 text-right">

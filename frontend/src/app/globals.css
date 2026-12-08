@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #f6f8fa;
+  --bg-canvas: #f7f5f0;
   --surface: #ffffff;
-  --ink-primary: #0f172a;
-  --ink-secondary: #475569;
-  --border-hairline: #e2e8f0;
+  --ink-primary: #1c1917;
+  --ink-secondary: #57534e;
+  --border-hairline: #e7e5e4;
 }
 
 body {

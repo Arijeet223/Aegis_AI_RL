@@ -1,7 +1,7 @@
 import type { RiskTier } from "@/types";
 
 const STYLES: Record<RiskTier, string> = {
-  Safe: "bg-teal-50 text-teal-800 border-teal-200",
+  Safe: "bg-sage-50 text-sage-800 border-sage-200",
   Watchlist: "bg-amber-50 text-amber-800 border-amber-200",
   "High Risk": "bg-rose-50 text-rose-800 border-rose-200",
 };

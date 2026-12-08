@@ -66,23 +66,23 @@ export function OcrUploader({
   }
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-5">
+    <section className="bg-white border border-stone-200 rounded-xl p-5">
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <ScanLine className="w-4 h-4 text-cobalt-800" />
-          <h3 className="text-sm font-semibold text-slate-900">
+          <ScanLine className="w-4 h-4 text-sage-700" />
+          <h3 className="text-sm font-semibold text-stone-900">
             Grade Screenshot Verification Gate
           </h3>
         </div>
-        <span className="text-xs font-mono text-slate-500">OCR Staging</span>
+        <span className="text-xs font-mono text-stone-500">OCR Staging</span>
       </div>
 
-      <p className="text-xs text-slate-600 mb-3">
+      <p className="text-xs text-stone-600 mb-3">
         Upload a portal grade-card PNG/JPG. Extracted marks stay provisional until you confirm.
       </p>
 
-      <label className="flex items-center justify-center gap-2 px-4 py-3 border border-dashed border-slate-300 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-medium text-slate-700 transition-colors">
-        <FileUp className="w-4 h-4 text-cobalt-800" />
+      <label className="flex items-center justify-center gap-2 px-4 py-3 border border-dashed border-stone-300 rounded-lg bg-[#F7F5F0] hover:bg-stone-100 cursor-pointer text-xs font-medium text-stone-700 transition-colors">
+        <FileUp className="w-4 h-4 text-sage-700" />
         <span>{busy ? "Extracting grades..." : "Upload grade-card screenshot"}</span>
         <input
           type="file"
@@ -94,12 +94,12 @@ export function OcrUploader({
       </label>
 
       {error && (
-        <p className="mt-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">
+        <p className="mt-3 text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">
           {error}
         </p>
       )}
       {status && (
-        <p className="mt-3 flex items-center gap-1.5 text-xs text-teal-800 bg-teal-50 border border-teal-200 rounded-md px-3 py-2">
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-sage-800 bg-sage-50 border border-sage-200 rounded-md px-3 py-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{status}</span>
         </p>

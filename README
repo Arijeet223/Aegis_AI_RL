@@ -1,0 +1,494 @@
+# 🛡️ AegisLearn
+### An AI-Powered Academic Intelligence & Adaptive Intervention System
+
+**AegisLearn** is an end-to-end AI-driven academic monitoring and intervention platform that combines Machine Learning, Reinforcement Learning, Retrieval-Augmented Generation (RAG), and statistical analysis to identify students at academic risk and recommend personalized interventions.
+
+Unlike conventional academic dashboards that simply display grades and attendance, AegisLearn implements a **closed-loop intelligent system** that predicts academic risk, learns which interventions are most effective, delivers personalized learning assistance, and continuously updates its recommendations using student performance feedback.
+
+---
+
+## 🚀 Key Features
+
+- **Predictive Academic Risk Analysis:** Random Forest classifier predicts future academic risk using longitudinal student performance data.
+- **Reinforcement Learning-Based Interventions:** Tabular Q-Learning agent learns optimal interventions by balancing expected academic improvement against resource costs.
+- **AI-Powered Subject Tutor:** Local LLM-powered tutoring using Retrieval-Augmented Generation.
+- **Adaptive Quiz Generation:** Automatically generates subject-specific MCQs from verified learning materials.
+- **Academic OCR Pipeline:** Extracts grades and academic information from uploaded grade-card images.
+- **Statistical Cohort Analysis:** Gaussian distribution modeling identifies students performing significantly below their class cohort.
+- **Explainable AI:** Identifies the primary factors contributing to a student's predicted academic risk.
+- **Continuous Learning Loop:** Quiz performance and intervention outcomes update the system's ML predictions and RL recommendations.
+
+---
+
+## 🧠 System Architecture
+
+AegisLearn follows a four-stage closed-loop AI architecture.
+
+```mermaid
+flowchart TD
+    A[Student Academic Data] --> B[Data Ingestion & OCR]
+    B --> C[SQLite Database]
+
+    C --> D[Random Forest Risk Predictor]
+    D --> E[Academic Risk Probability]
+
+    E --> F[Q-Learning Agent]
+    F --> G[Optimal Intervention]
+
+    G --> H[Personalized Learning System]
+
+    H --> I[RAG-Based AI Tutor]
+    H --> J[Adaptive Quiz Generator]
+    H --> K[Study Plans & Teacher Mentoring]
+
+    I --> L[Student Learning Feedback]
+    J --> L
+    K --> L
+
+    L --> C
+    L --> D
+    L --> F
+```
+
+### The Four AI Components
+
+| Component | Technology | Responsibility |
+|---|---|---|
+| Data Ingestion | OCR, SQLite | Academic data extraction and storage |
+| Risk Prediction | Random Forest | Predicting future academic risk |
+| Decision Making | Q-Learning | Selecting optimal interventions |
+| Learning Assistance | FAISS, Ollama, RAG | Personalized tutoring and adaptive quizzes |
+
+The system continuously feeds learning outcomes back into its prediction and decision-making modules.
+
+---
+
+## 🤖 1. Machine Learning: Academic Risk Prediction
+
+AegisLearn uses a **Random Forest Classifier** to estimate the probability of a student experiencing future academic difficulties.
+
+### Why Random Forest?
+
+- Handles nonlinear relationships between academic features.
+- Works effectively with structured tabular data.
+- Does not require feature scaling.
+- Supports class imbalance through `class_weight="balanced"`.
+- Provides feature importance for interpretability.
+
+### Model Configuration
+
+| Parameter | Value |
+|---|---|
+| Algorithm | Random Forest Classifier |
+| Number of Estimators | 120 |
+| Maximum Depth | 5 |
+| Minimum Samples per Leaf | 14 |
+| Class Weight | Balanced |
+
+### Feature Engineering
+
+The model extracts six features from chronological student records:
+
+1. `latest_marks` – Most recent academic score.
+2. `marks_slope_4wk` – Change in marks over the previous four weeks.
+3. `attendance_pct` – Student attendance percentage.
+4. `weekly_study_hours` – Weekly study hours.
+5. `quiz_avg` – Average diagnostic quiz score.
+6. `assignment_completion` – Percentage of completed assignments.
+
+### Future-Horizon Prediction
+
+Instead of simply classifying students based on their current marks, AegisLearn uses longitudinal sliding-window labeling.
+
+Historical academic records are used to predict outcomes at a future checkpoint.
+
+A student is labeled at risk if:
+
+- Future marks fall below 50.
+- Marks decline by more than 15 points.
+- Attendance drops below 64% alongside marks below 60.
+
+This transforms the classifier into an early-warning system rather than a simple threshold-based grading mechanism.
+
+### Risk Classification
+
+| Risk Category | Probability |
+|---|---|
+| 🟢 Safe | < 0.32 |
+| 🟡 Watchlist | 0.32 – 0.68 |
+| 🔴 High Risk | ≥ 0.68 |
+
+### Explainable AI
+
+AegisLearn implements local counterfactual feature analysis.
+
+The system compares a student's academic features against the median values of the safe student cohort.
+
+It then modifies individual features and evaluates how the predicted risk probability changes.
+
+This identifies the most influential negative drivers, such as:
+
+- Declining academic performance.
+- Poor attendance.
+- Insufficient study hours.
+- Low quiz performance.
+- Incomplete assignments.
+
+---
+
+## 🎯 2. Reinforcement Learning: Intelligent Intervention Engine
+
+One of AegisLearn's core components is its **Tabular Q-Learning Agent**.
+
+Traditional academic systems rely on static rules:
+
+```python
+if marks < 50:
+    recommend_mentoring()
+```
+
+However, different students require different interventions.
+
+AegisLearn uses Reinforcement Learning to learn which intervention produces the best academic improvement while considering resource constraints.
+
+### Markov Decision Process (MDP)
+
+The intervention environment is modeled using:
+
+**MDP = (S, A, P, R, γ)**
+
+| Element | Implementation |
+|---|---|
+| State (S) | Student's current academic condition |
+| Action (A) | Available academic interventions |
+| Transition (P) | Change in student performance |
+| Reward (R) | Academic improvement minus intervention cost |
+| Discount Factor (γ) | Importance of future academic outcomes |
+
+### State Representation
+
+The agent observes five normalized features:
+
+```python
+state = [
+    latest_marks / 100,
+    attendance_pct / 100,
+    weekly_study_hours / 15,
+    quiz_avg / 100,
+    risk_probability
+]
+```
+
+Continuous features are discretized into bins to create a manageable tabular state space.
+
+| Feature | Number of Bins |
+|---|---:|
+| Marks | 3 |
+| Attendance | 3 |
+| Study Hours | 2 |
+| Quiz Average | 3 |
+| Risk Probability | 3 |
+
+Total discrete states:
+
+**3 × 3 × 2 × 3 × 3 = 162 states**
+
+With four available actions, the Q-table contains just **648 state-action values**.
+
+### Action Space
+
+The agent selects from four possible interventions.
+
+| Action | Intervention | Resource Cost |
+|---|---|---:|
+| A0 | Personalized 7-Day Study Plan | 1.5 |
+| A1 | Adaptive RAG Practice Quiz | 2.0 |
+| A2 | Curated Subject Notes | 1.8 |
+| A3 | One-on-One Teacher Mentoring | 4.5 |
+
+### Reward Function
+
+The reward function considers academic improvement and intervention cost.
+
+\[
+R = 1.5(\Delta Marks) + (\Delta Quiz) - Cost(a)
+\]
+
+This encourages the agent to select interventions that produce meaningful improvements without unnecessarily consuming faculty resources.
+
+For example:
+- Students with insufficient study hours benefit from structured study plans.
+- Students with weak quiz performance benefit from adaptive practice.
+- Students struggling with conceptual understanding receive curated notes.
+- Students with severe academic risk can be escalated to teacher mentoring.
+
+### Q-Learning Algorithm
+
+The agent updates its Q-values using the Bellman Temporal Difference update:
+
+\[
+Q(s,a) \leftarrow Q(s,a) +
+\alpha [r+\gamma\max_{a'}Q(s',a')-Q(s,a)]
+\]
+
+Implementation parameters:
+
+| Parameter | Value |
+|---|---:|
+| Learning Rate (α) | 0.15 |
+| Discount Factor (γ) | 0.9 |
+| Default Exploration (ε) | 0.1 |
+| Training Exploration | 0.45 |
+| Pre-training Episodes | 5,000 |
+
+### Training Strategy
+
+To address the cold-start problem, AegisLearn pre-trains its Q-Learning agent using 5,000 synthetic episodes.
+
+- First 800 episodes: Forced round-robin exploration.
+- Remaining episodes: Epsilon-greedy exploration and exploitation.
+- Learned policy: Persisted in `data/rl_policy.json`.
+
+The system also provides an interactive two-week intervention simulator that allows faculty to experiment with different actions, compliance levels, and discount factors.
+
+---
+
+## 📚 3. Retrieval-Augmented Generation (RAG)
+
+AegisLearn integrates a locally running LLM with a subject-specific knowledge retrieval system.
+
+The objective is to provide students with answers grounded in their actual course materials rather than relying entirely on the general knowledge of an LLM.
+
+### RAG Architecture
+
+```mermaid
+flowchart TD
+    A[Faculty / Student Notes] --> B[Document Extraction]
+    B --> C[Text Chunking]
+    C --> D[Embedding Generation]
+    D --> E[FAISS Vector Database]
+
+    F[Student Query] --> G[Query Embedding]
+    G --> H[Similarity Search]
+    E --> H
+
+    H --> I[Source-Weighted Reranking]
+    I --> J[Retrieved Context]
+    J --> K[Ollama - Qwen 2.5 7B]
+    K --> L[Grounded Response with Citations]
+```
+
+### Technology Stack
+
+| Component | Technology |
+|---|---|
+| LLM | Qwen 2.5 7B |
+| Embedding Model | nomic-embed-text |
+| Vector Database | FAISS |
+| LLM Runtime | Ollama |
+| Embedding Dimensions | 768 |
+| Document Formats | PDF, TXT, Markdown |
+
+### Document Processing
+
+- Extracts text from uploaded academic documents.
+- Splits content into overlapping word-based chunks.
+- Uses 240-word chunks with 40-word overlap.
+- Generates 768-dimensional embeddings.
+- Stores vectors in subject-specific FAISS indexes.
+
+### Faculty-Priority Retrieval
+
+AegisLearn implements source-weighted retrieval.
+
+Verified faculty notes receive a 20% distance discount compared to student peer notes.
+
+This prioritizes verified academic material while still allowing useful student-generated resources to contribute to the retrieved context.
+
+Each subject maintains an independent vector index to prevent unrelated course material from contaminating responses.
+
+### Offline Embedding Fallback
+
+When Ollama is unavailable, AegisLearn uses a deterministic local embedding fallback based on:
+
+- Word unigrams.
+- Character 3-grams.
+- BLAKE2b hashing.
+- 768-dimensional L2-normalized vectors.
+
+This allows document ingestion and FAISS indexing to continue without the primary embedding service.
+
+---
+
+## 📝 4. Adaptive AI Quiz Generation
+
+The RAG system also powers an adaptive diagnostic quiz generator.
+
+The process:
+
+1. Retrieves relevant subject-specific academic material.
+2. Passes the retrieved context to Qwen 2.5 7B.
+3. Generates five multiple-choice questions.
+4. Uses structured JSON output.
+5. Evaluates submitted answers.
+6. Updates the student's academic profile.
+
+Quiz performance updates the rolling quiz average:
+
+\[
+Q_{new}=0.5Q_{old}+0.5Q_{score}
+\]
+
+The system then refreshes the Random Forest risk prediction and RL intervention recommendation.
+
+This creates a continuous learning feedback loop.
+
+---
+
+## 📸 5. Academic OCR Pipeline
+
+AegisLearn includes a two-stage OCR pipeline for extracting academic information from grade-card images.
+
+### Stage 1: Text Extraction
+
+Uses RapidOCR with ONNX Runtime to extract raw text from uploaded images.
+
+### Stage 2: Semantic Structuring
+
+Qwen 2.5 7B converts extracted text into structured JSON containing:
+
+- Subject Code
+- Subject Name
+- Marks
+- Attendance
+- Extraction Confidence
+
+When Ollama is unavailable, regex-based subject matching provides a fallback.
+
+### Human-in-the-Loop Verification
+
+OCR-extracted records are initially stored in an `ocr_staging` table with a pending status.
+
+Students must verify or correct the extracted information before it enters the academic database.
+
+This prevents OCR errors from silently contaminating the training dataset.
+
+---
+
+## 📊 6. Statistical Cohort Analysis
+
+AegisLearn combines Machine Learning predictions with classical statistical analysis.
+
+The cohort analytics module models subject-wise marks using a Gaussian Normal Distribution:
+
+\[
+X \sim N(\mu,\sigma^2)
+\]
+
+Where:
+- μ represents the class mean.
+- σ represents the standard deviation.
+
+To avoid an excessively narrow distribution:
+
+\[
+\sigma = \max(5.0, std)
+\]
+
+Students scoring below:
+
+\[
+\mu - 1.5\sigma
+\]
+
+are flagged as statistical outliers requiring additional attention.
+
+This identifies students performing significantly below their cohort, even when their absolute marks do not indicate immediate failure.
+
+---
+
+## 🧪 7. Synthetic Dataset & Simulation
+
+AegisLearn includes a synthetic longitudinal academic dataset for testing its prediction and intervention pipelines.
+
+### Dataset Configuration
+
+| Parameter | Value |
+|---|---:|
+| Students | 60 |
+| Subjects | 5 |
+| Checkpoints per Subject | 8 |
+| Total Academic Records | 2,400 |
+| Checkpoint Interval | 10 Days |
+
+### Student Behavioral Archetypes
+
+The synthetic cohort contains four behavioral patterns:
+
+1. **High Flyer:** Consistent academic performance with gradually improving marks.
+2. **Gradual Decliner:** Progressive deterioration in marks, attendance, and study hours.
+3. **Attendance Risk:** Moderate academic performance accompanied by declining attendance.
+4. **Late Improver:** Initially weak performance followed by nonlinear academic recovery.
+
+These patterns allow the system to simulate different student trajectories and evaluate its early-warning and intervention mechanisms.
+
+---
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Machine Learning | Scikit-learn, Random Forest |
+| Reinforcement Learning | Custom Tabular Q-Learning |
+| LLM | Qwen 2.5 7B |
+| LLM Runtime | Ollama |
+| RAG Framework | Custom RAG Pipeline |
+| Vector Search | FAISS |
+| Embeddings | nomic-embed-text |
+| OCR | RapidOCR, ONNX Runtime |
+| Database | SQLite |
+| Statistical Analysis | NumPy, SciPy |
+| Data Processing | Pandas |
+
+---
+
+## 🔄 The Closed-Loop Learning Cycle
+
+The most important aspect of AegisLearn is the integration of all its components.
+
+Consider a student struggling with a particular subject:
+
+1. Academic records are collected through database checkpoints or OCR.
+2. The Random Forest model identifies declining performance and predicts future academic risk.
+3. The Q-Learning agent evaluates the student's state and selects an intervention.
+4. The student receives personalized learning assistance through the RAG tutor and adaptive quizzes.
+5. Quiz results and intervention outcomes are recorded in SQLite.
+6. Academic features and RL state are updated.
+7. The system refreshes its predictions and recommendations.
+
+**The system does not stop at identifying academic problems. It attempts to learn how to respond to them.**
+
+---
+
+## ⚠️ Important Notes
+
+- The included academic cohort is synthetic and intended for simulation and development.
+- Synthetic simulation improvements should not be interpreted as evidence of real-world intervention effectiveness.
+- The Random Forest model depends on the quality and representativeness of its training data.
+- The Q-Learning environment uses simulated student transitions and rewards.
+- Real-world deployment requires validation using representative institutional data and measured intervention outcomes.
+- AI-generated tutoring responses should be verified against official academic materials.
+
+---
+
+## 🎯 Project Objective
+
+AegisLearn explores how multiple AI paradigms can work together to build an intelligent academic support system.
+
+By combining predictive modeling, reinforcement learning, generative AI, information retrieval, and statistical analysis, the project aims to move academic monitoring from passive performance tracking toward proactive, personalized, and adaptive student support.
+
+**Predict. Understand. Intervene. Learn.**
+
+---
+**Built with Python, Machine Learning, Reinforcement Learning, and Generative AI.**

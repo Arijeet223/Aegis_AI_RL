@@ -56,15 +56,15 @@ export function RlInspector({
     : student?.rl_recommendation.action_probabilities || [0.25, 0.25, 0.25, 0.25];
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+    <section className="bg-white border border-stone-200 rounded-xl p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <div className="flex items-center gap-2">
-          <Cpu className="w-4 h-4 text-cobalt-800" />
-          <h3 className="text-sm font-semibold text-slate-900">
-            AI Diagnostics &amp; +2 Weeks RL Outcome Simulator
+          <Cpu className="w-4 h-4 text-sage-700" />
+          <h3 className="text-sm font-semibold text-stone-900">
+            Intervention Diagnostics &amp; +2 Weeks RL Outcome Simulator
           </h3>
         </div>
-        <span className="text-xs font-mono text-slate-500">
+        <span className="text-xs font-mono text-stone-500">
           {episodesTrained.toLocaleString()} pre-trained episodes · α={alpha} · ε={epsilon}
         </span>
       </div>
@@ -72,18 +72,18 @@ export function RlInspector({
       {student ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-5 space-y-3 text-xs">
-            <p className="text-slate-600">
+            <p className="text-stone-600">
               Testing policy for{" "}
-              <span className="font-semibold text-slate-900">{student.name}</span> ({subjectCode}
+              <span className="font-semibold text-stone-900">{student.name}</span> ({subjectCode}
               , current marks {student.marks}%).
             </p>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Intervention Action</span>
+              <span className="font-medium text-stone-700">Intervention Action</span>
               <select
                 value={actionId}
                 onChange={(e) => setActionId(Number(e.target.value))}
-                className="mt-1 w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white"
+                className="mt-1 w-full px-2.5 py-1.5 border border-stone-300 rounded-lg bg-white"
               >
                 {actions.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -95,8 +95,8 @@ export function RlInspector({
 
             <label className="block">
               <div className="flex justify-between">
-                <span className="font-medium text-slate-700">Discount Factor (γ)</span>
-                <span className="font-mono font-semibold text-cobalt-800">{gamma.toFixed(2)}</span>
+                <span className="font-medium text-stone-700">Discount Factor (γ)</span>
+                <span className="font-mono font-semibold text-sage-800">{gamma.toFixed(2)}</span>
               </div>
               <input
                 type="range"
@@ -105,16 +105,16 @@ export function RlInspector({
                 step={0.01}
                 value={gamma}
                 onChange={(e) => setGamma(Number(e.target.value))}
-                className="w-full mt-1 accent-cobalt-800"
+                className="w-full mt-1 accent-sage-700"
               />
             </label>
 
             <label className="block">
-              <span className="font-medium text-slate-700">Student Compliance</span>
+              <span className="font-medium text-stone-700">Student Compliance</span>
               <select
                 value={compliance}
                 onChange={(e) => setCompliance(e.target.value as "high" | "medium" | "low")}
-                className="mt-1 w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white"
+                className="mt-1 w-full px-2.5 py-1.5 border border-stone-300 rounded-lg bg-white"
               >
                 <option value="high">High compliance (full follow-through)</option>
                 <option value="medium">Medium compliance (partial)</option>
@@ -126,7 +126,7 @@ export function RlInspector({
               type="button"
               onClick={handleSimulate}
               disabled={running}
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-cobalt-800 hover:bg-cobalt-900 text-white font-medium disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-sage-700 hover:bg-sage-800 text-white font-medium disabled:opacity-60"
             >
               <Play className="w-3.5 h-3.5" />
               {running ? "Updating Q-table..." : "Simulate +2 Weeks Outcome"}
@@ -140,15 +140,15 @@ export function RlInspector({
                   key={a.id}
                   className={`p-2.5 rounded-lg border ${
                     idx === student.rl_recommendation.action_id
-                      ? "border-cobalt-700 bg-cobalt-50/50"
-                      : "border-slate-200 bg-slate-50"
+                      ? "border-sage-600 bg-sage-50/70"
+                      : "border-stone-200 bg-[#F7F5F0]"
                   }`}
                 >
-                  <p className="text-[11px] text-slate-500">A{a.id} · {a.short_label}</p>
-                  <p className="text-sm font-bold text-slate-900 mt-1">
+                  <p className="text-[11px] text-stone-500">A{a.id} · {a.short_label}</p>
+                  <p className="text-sm font-bold text-stone-900 mt-1">
                     Q={activeQ[idx]?.toFixed(2)}
                   </p>
-                  <p className="text-[11px] text-slate-600">
+                  <p className="text-[11px] text-stone-600">
                     p={(activeProbs[idx] * 100).toFixed(1)}%
                   </p>
                 </div>
@@ -156,12 +156,12 @@ export function RlInspector({
             </div>
 
             {simResult && (
-              <div className="p-3 rounded-lg border border-teal-200 bg-teal-50/60 space-y-1">
-                <p className="font-semibold text-teal-900">
+              <div className="p-3 rounded-lg border border-sage-200 bg-sage-50/70 space-y-1">
+                <p className="font-semibold text-sage-900">
                   Bellman Update Complete (γ={simResult.gamma}): {simResult.baseline_marks}% →{" "}
                   {simResult.followup_marks}% | Reward R = {simResult.reward}
                 </p>
-                <p className="font-mono text-[11px] text-teal-800">
+                <p className="font-mono text-[11px] text-sage-800">
                   Q_before: [{simResult.q_before.join(", ")}] → Q_after: [
                   {simResult.q_after.join(", ")}]
                 </p>
@@ -169,9 +169,9 @@ export function RlInspector({
             )}
 
             {recentLogs.length > 0 && (
-              <div className="border-t border-slate-200 pt-2">
-                <p className="font-medium text-slate-700 mb-1.5">Recent Logged Interventions</p>
-                <div className="space-y-1 max-h-24 overflow-y-auto font-mono text-[11px] text-slate-600">
+              <div className="border-t border-stone-200 pt-2">
+                <p className="font-medium text-stone-700 mb-1.5">Recent Logged Interventions</p>
+                <div className="space-y-1 max-h-24 overflow-y-auto font-mono text-[11px] text-stone-600">
                   {recentLogs.slice(0, 4).map((log) => (
                     <div key={log.intervention_id} className="flex justify-between gap-2">
                       <span>

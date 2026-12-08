@@ -1,0 +1,18 @@
+[
+  {
+    "doc_id": "DOC_4E2981E03C",
+    "title": "COVER LETTER_1.pdf",
+    "uploader_role": "student",
+    "role_tag": "Peer Note",
+    "chunk_idx": 0,
+    "text": "Subject: Application for Software Developer / Internship Position To Hiring Manager, Dear Sir/Madam, I am writing to express my interest in internship opportunities at Wipro in the field of Software Development and Artificial Intelligence. I am currently pursuing a B.Tech in Computer Science with specialization in Artificial Intelligence and have gained hands-on experience through academic projects and practical implementations. My key strengths that align with this role include: \u2022 Strong foundation in C, Python, SQL, Data Structures, and DBMS \u2022 Experience in developing real-world applications with a focus on problem-solving and logical design \u2022 Hands-on project experience including SafeMate, featuring SOS alerts, live location tracking, and an AI chatbot \u2022 Ability to design user-focused systems such as a Peer-to-Peer Learning Platform and Grievance Redressal System \u2022 Basic understanding of full-stack development and data handling I am interested in building impactful solutions and admire Wipro for its work in technology and innovation. I am eager to apply my skills, learn, and grow in such an environment. I am confident that my dedication , disciplined work and eagerness to learn make me a strong candidate for this role Thank you for considering my application. I have attached my resume and would be grateful for the opportunity to interview. Harshita Soni 8619355100 soniharshita0212@gmail.com LinkedIn: https://www.linkedin.com/in/harshita-soni Sincerely,"
+  },
+  {
+    "doc_id": "DOC_8635AE6649",
+    "title": "DAA Dynamic Programming & Graph Algorithms (Verified Faculty Note)",
+    "uploader_role": "teacher",
+    "role_tag": "Verified Faculty Note",
+    "chunk_idx": 0,
+    "text": "Design & Analysis of Algorithms (CS304) - Problem Patterns 1. Dynamic Programming Essentials: - Optimal substructure and overlapping subproblems define DP applicability. - 0/1 Knapsack runs in O(nW) pseudo-polynomial time; Longest Common Subsequence takes O(mn) time. 2. Graph Algorithms & Complexity: - Dijkstra finds single-source shortest paths with non-negative weights in O((V + E) log V). - Bellman-Ford handles negative edge weights and detects negative cycles in O(VE). - Kruskal and Prim compute Minimum Spanning Trees greedily using cut property."
+  }
+]

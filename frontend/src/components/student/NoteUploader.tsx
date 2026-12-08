@@ -45,17 +45,17 @@ export function NoteUploader({
   }
 
   return (
-    <div className="lg:col-span-4 space-y-3 border-r-0 lg:border-r border-slate-200 lg:pr-4">
-      <h3 className="text-xs font-semibold text-slate-700">Upload Course Notes</h3>
+    <div className="lg:col-span-4 space-y-3 border-r-0 lg:border-r border-stone-200 lg:pr-4">
+      <h3 className="text-xs font-semibold text-stone-700">Upload Course Notes</h3>
       <input
         type="text"
         placeholder="Note title (optional)"
         value={noteTitle}
         onChange={(e) => setNoteTitle(e.target.value)}
-        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md"
+        className="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-md"
       />
-      <label className="flex items-center justify-center gap-2 px-3 py-2 border border-dashed border-slate-300 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-medium text-slate-700">
-        <Upload className="w-3.5 h-3.5 text-cobalt-800" />
+      <label className="flex items-center justify-center gap-2 px-3 py-2 border border-dashed border-stone-300 rounded-lg bg-[#F7F5F0] hover:bg-stone-100 cursor-pointer text-xs font-medium text-stone-700">
+        <Upload className="w-3.5 h-3.5 text-sage-700" />
         <span>{uploading ? "Indexing FAISS..." : "Upload TXT / MD / PDF"}</span>
         <input
           type="file"
@@ -65,26 +65,26 @@ export function NoteUploader({
           className="hidden"
         />
       </label>
-      {uploadMsg && <p className="text-xs text-slate-600">{uploadMsg}</p>}
+      {uploadMsg && <p className="text-xs text-stone-600">{uploadMsg}</p>}
 
       <div className="space-y-1.5 pt-2">
-        <p className="text-xs font-medium text-slate-600">
+        <p className="text-xs font-medium text-stone-600">
           Indexed for {activeSubject?.code} ({filtered.length})
         </p>
         {filtered.length === 0 ? (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-stone-500">
             Starter faculty notes auto-index on your first question or quiz.
           </p>
         ) : (
           filtered.map((m) => (
             <div
               key={m.doc_id}
-              className="p-2 rounded border border-slate-200 bg-slate-50 text-xs flex items-start gap-2"
+              className="p-2 rounded border border-stone-200 bg-[#F7F5F0] text-xs flex items-start gap-2"
             >
-              <FileText className="w-3.5 h-3.5 text-slate-500 mt-0.5 shrink-0" />
+              <FileText className="w-3.5 h-3.5 text-stone-500 mt-0.5 shrink-0" />
               <div>
-                <p className="font-medium text-slate-800">{m.title}</p>
-                <p className="text-[11px] text-slate-500 font-mono">
+                <p className="font-medium text-stone-800">{m.title}</p>
+                <p className="text-[11px] text-stone-500 font-mono">
                   {m.uploader_role === "teacher" ? "Verified Faculty Note" : "Peer Note"} ·{" "}
                   {m.chunk_count} chunks
                 </p>
